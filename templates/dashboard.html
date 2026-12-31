@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ATM Card Management System{% endblock %}
+{% block page_title %}Executive Banking Dashboard{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="stat-title">Total Customers</span>
+            <h3 class="stat-value">{{ stats.get('total_customers', 0) }}</h3>
+            <span class="stat-sub">Registered Account Holders</span>
+        </div>
+        <div class="stat-icon navy-bg">C</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="stat-title">Total ATM Cards</span>
+            <h3 class="stat-value">{{ stats.get('total_cards', 0) }}</h3>
+            <span class="stat-sub">Issued Debit & Credit Cards</span>
+        </div>
+        <div class="stat-icon slate-bg">A</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="stat-title">Active Cards</span>
+            <h3 class="stat-value text-success">{{ stats.get('active_cards', 0) }}</h3>
+            <span class="stat-sub">Operational for ATM Use</span>
+        </div>
+        <div class="stat-icon green-bg">&#10003;</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="stat-title">Blocked Cards</span>
+            <h3 class="stat-value text-danger">{{ stats.get('blocked_cards', 0) }}</h3>
+            <span class="stat-sub">Suspended / Restricted</span>
+        </div>
+        <div class="stat-icon red-bg">!</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <span class="stat-title">Total Transactions</span>
+            <h3 class="stat-value">{{ stats.get('total_transactions', 0) }}</h3>
+            <span class="stat-sub">Processed ATM Logs</span>
+        </div>
+        <div class="stat-icon gold-bg">T</div>
+    </div>
+</div>
+
+<!-- Quick Shortcuts -->
+<div class="panel">
+    <div class="panel-header">
+        <h2>Quick Administration Actions</h2>
+    </div>
+    <div class="quick-actions-row">
+        <a href="{{ url_for('add_customer') }}" class="btn btn-primary">+ New Customer Account</a>
+        <a href="{{ url_for('add_card') }}" class="btn btn-primary">+ Issue New ATM Card</a>
+        <a href="{{ url_for('add_transaction') }}" class="btn btn-secondary">+ Log ATM Transaction</a>
+        <a href="{{ url_for('cards', status='Blocked') }}" class="btn btn-outline">Review Blocked Cards</a>
+    </div>
+</div>
+
+<!-- Recent Transactions Table -->
+<div class="panel">
+    <div class="panel-header">
+        <h2>Recent ATM Transactions</h2>
+        <a href="{{ url_for('transactions') }}" class="btn btn-sm btn-outline">View All Transactions</a>
+    </div>
+
+    {% if recent_transactions %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tx ID</th>
+                    <th>Customer Name</th>
+                    <th>Card Number</th>
+                    <th>Type</th>
+                    <th>Amount (PKR)</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in recent_transactions %}
+                <tr>
+                    <td><strong>#{{ tx.transaction_id }}</strong></td>
+                    <td>{{ tx.full_name }}</td>
+                    <td class="mono-text">{{ tx.Masked_Card }}</td>
+                    <td>
+                        <span class="badge badge-type-{{ tx.transaction_type|lower|replace(' ', '-') }}">
+                            {{ tx.transaction_type }}
+                        </span>
+                    </td>
+                    <td><strong>{{ "{:,.2f}".format(tx.transaction_amount) }}</strong></td>
+                    <td>{{ tx.transaction_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <span class="badge badge-{{ tx.transaction_status|lower }}">
+                            {{ tx.transaction_status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No ATM transactions recorded yet. Click "Log ATM Transaction" to create one.</p>
+    {% endif %}
+</div>
+{% endblock %}

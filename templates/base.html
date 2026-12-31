@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ATM Card Management System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo">AB</div>
+                <div class="brand-text">
+                    <h2>ApexBank</h2>
+                    <span>ATM Card Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <p class="nav-label">MAIN MENU</p>
+                <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <span class="nav-icon">&#9632;</span> Dashboard
+                </a>
+
+                <p class="nav-label">BANKING OPERATIONS</p>
+                <a href="{{ url_for('customers') }}" class="nav-link {% if request.endpoint in ['customers', 'add_customer', 'edit_customer', 'customer_details'] %}active{% endif %}">
+                    <span class="nav-icon">&#9679;</span> Customers
+                </a>
+                <a href="{{ url_for('cards') }}" class="nav-link {% if request.endpoint in ['cards', 'add_card', 'edit_card', 'card_details'] %}active{% endif %}">
+                    <span class="nav-icon">&#9644;</span> ATM Cards
+                </a>
+                <a href="{{ url_for('transactions') }}" class="nav-link {% if request.endpoint in ['transactions', 'add_transaction', 'transaction_details'] %}active{% endif %}">
+                    <span class="nav-icon">&#8644;</span> Transactions
+                </a>
+
+                <p class="nav-label">QUICK ACTIONS</p>
+                <a href="{{ url_for('add_customer') }}" class="nav-link">
+                    <span class="nav-icon">+</span> Register Customer
+                </a>
+                <a href="{{ url_for('add_card') }}" class="nav-link">
+                    <span class="nav-icon">+</span> Issue ATM Card
+                </a>
+                <a href="{{ url_for('add_transaction') }}" class="nav-link">
+                    <span class="nav-icon">+</span> Record Transaction
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>Academic Banking Demo</p>
+                <small>PostgreSQL + Flask System</small>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-area">
+            <!-- Top Navigation Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+                <div class="topbar-right">
+                    <span class="badge-role">System Administrator</span>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            <div class="content-container">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">
+                                    <span>{{ message }}</span>
+                                    <button type="button" class="close-btn" onclick="this.parentElement.style.display='none';">&times;</button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

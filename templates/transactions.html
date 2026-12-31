@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions - ATM Card Management System{% endblock %}
+{% block page_title %}ATM Transaction History{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-header">
+        <h2>All Recorded ATM Transactions</h2>
+        <a href="{{ url_for('add_transaction') }}" class="btn btn-primary">+ Add Transaction Record</a>
+    </div>
+
+    <!-- Filter & Search Form -->
+    <form method="GET" action="{{ url_for('transactions') }}" class="search-bar-form filter-grid-form">
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search Tx ID, Customer, Account, Card Last 4, or Description..." class="form-control search-input">
+
+        <select name="type" class="form-control search-select">
+            <option value="">All Transaction Types</option>
+            <option value="Withdrawal" {% if tx_type == 'Withdrawal' %}selected{% endif %}>Withdrawal</option>
+            <option value="Deposit" {% if tx_type == 'Deposit' %}selected{% endif %}>Deposit</option>
+            <option value="Balance Inquiry" {% if tx_type == 'Balance Inquiry' %}selected{% endif %}>Balance Inquiry</option>
+        </select>
+
+        <div class="date-filter-group">
+            <label for="date_from">From:</label>
+            <input type="date" id="date_from" name="date_from" value="{{ date_from }}" class="form-control">
+        </div>
+
+        <div class="date-filter-group">
+            <label for="date_to">To:</label>
+            <input type="date" id="date_to" name="date_to" value="{{ date_to }}" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Filter</button>
+        {% if search_query or tx_type or date_from or date_to %}
+            <a href="{{ url_for('transactions') }}" class="btn btn-outline">Reset</a>
+        {% endif %}
+    </form>
+
+    {% if transactions %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tx ID</th>
+                    <th>Customer</th>
+                    <th>Masked Card</th>
+                    <th>Type</th>
+                    <th>Amount (PKR)</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td><strong>#{{ tx.transaction_id }}</strong></td>
+                    <td>{{ tx.full_name }}</td>
+                    <td class="mono-text">{{ tx.Masked_Card }}</td>
+                    <td>
+                        <span class="badge badge-type-{{ tx.transaction_type|lower|replace(' ', '-') }}">
+                            {{ tx.transaction_type }}
+                        </span>
+                    </td>
+                    <td><strong>{{ "{:,.2f}".format(tx.transaction_amount) }}</strong></td>
+                    <td>{{ tx.transaction_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <span class="badge badge-{{ tx.transaction_status|lower }}">
+                            {{ tx.transaction_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('transaction_details', transaction_id=tx.transaction_id) }}" class="btn btn-xs btn-info">Details</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No transaction records found matching your filters.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Edit ATM Card - ATM Card Management System{% endblock %}
+{% block page_title %}Update ATM Card Configuration{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+    <div class="panel-header">
+        <h2>Edit Card #{{ card.card_id }} ({{ card.Masked_Card }})</h2>
+        <a href="{{ url_for('cards') }}" class="btn btn-outline">Back to Cards</a>
+    </div>
+
+    <div class="info-banner">
+        <strong>Cardholder:</strong> {{ card.full_name }} &nbsp;|&nbsp;
+        <strong>Account Number:</strong> <span class="mono-text">{{ card.account_number }}</span>
+    </div>
+
+    <form method="POST" action="{{ url_for('edit_card', card_id=card.card_id) }}" class="standard-form">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Card Number (Protected)</label>
+                <input type="text" value="{{ card.Masked_Card }}" disabled class="form-control mono-text">
+            </div>
+
+            <div class="form-group">
+                <label for="card_type">Card Type *</label>
+                <select id="card_type" name="card_type" required class="form-control">
+                    <option value="Debit" {% if card.card_type == 'Debit' %}selected{% endif %}>Debit Card</option>
+                    <option value="Credit" {% if card.card_type == 'Credit' %}selected{% endif %}>Credit Card</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="issue_date">Issue Date *</label>
+                <input type="date" id="issue_date" name="issue_date" value="{{ card.issue_date }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="expiry_date">Expiry Date *</label>
+                <input type="date" id="expiry_date" name="expiry_date" value="{{ card.expiry_date }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="daily_withdrawal_limit">Daily Withdrawal Limit (PKR) *</label>
+                <input type="number" step="0.01" min="1" id="daily_withdrawal_limit" name="daily_withdrawal_limit" value="{{ card.daily_withdrawal_limit }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="card_status">Card Status *</label>
+                <select id="card_status" name="card_status" required class="form-control">
+                    <option value="Active" {% if card.card_status == 'Active' %}selected{% endif %}>Active</option>
+                    <option value="Blocked" {% if card.card_status == 'Blocked' %}selected{% endif %}>Blocked</option>
+                    <option value="Expired" {% if card.card_status == 'Expired' %}selected{% endif %}>Expired</option>
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="new_pin">Reset 4-Digit PIN (Optional)</label>
+                <input type="password" id="new_pin" name="new_pin" maxlength="4" pattern="\d{4}" class="form-control mono-text" placeholder="Leave blank to retain existing PIN">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Card Changes</button>
+            <a href="{{ url_for('cards') }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

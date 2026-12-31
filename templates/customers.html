@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Customers - ATM Card Management System{% endblock %}
+{% block page_title %}Customer Account Management{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-header">
+        <h2>Registered Bank Customers</h2>
+        <a href="{{ url_for('add_customer') }}" class="btn btn-primary">+ Add New Customer</a>
+    </div>
+
+    <!-- Search Form -->
+    <form method="GET" action="{{ url_for('customers') }}" class="search-bar-form">
+        <select name="field" class="form-control search-select">
+            <option value="all" {% if search_field == 'all' %}selected{% endif %}>All Fields</option>
+            <option value="customer_id" {% if search_field == 'customer_id' %}selected{% endif %}>Customer ID</option>
+            <option value="full_name" {% if search_field == 'full_name' %}selected{% endif %}>Full Name</option>
+            <option value="cnic" {% if search_field == 'cnic' %}selected{% endif %}>CNIC</option>
+            <option value="phone" {% if search_field == 'phone' %}selected{% endif %}>Phone Number</option>
+            <option value="account_number" {% if search_field == 'account_number' %}selected{% endif %}>Account Number</option>
+        </select>
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Search by ID, Name, CNIC, Phone, or Account Number..." class="form-control search-input">
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search_query %}
+            <a href="{{ url_for('customers') }}" class="btn btn-outline">Reset</a>
+        {% endif %}
+    </form>
+
+    {% if customers %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Full Name</th>
+                    <th>CNIC</th>
+                    <th>Phone</th>
+                    <th>Account Number</th>
+                    <th>Type</th>
+                    <th>Balance (PKR)</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td><strong>#{{ customer.customer_id }}</strong></td>
+                    <td>{{ customer.full_name }}</td>
+                    <td class="mono-text">{{ customer.cnic }}</td>
+                    <td>{{ customer.phone_number }}</td>
+                    <td class="mono-text">{{ customer.account_number }}</td>
+                    <td>{{ customer.account_type }}</td>
+                    <td><strong>{{ "{:,.2f}".format(customer.account_balance) }}</strong></td>
+                    <td>
+                        <span class="badge badge-{{ customer.account_status|lower }}">
+                            {{ customer.account_status }}
+                        </span>
+                    </td>
+                    <td class="actions-cell">
+                        <a href="{{ url_for('customer_details', customer_id=customer.customer_id) }}" class="btn btn-xs btn-info">Details</a>
+                        <a href="{{ url_for('edit_customer', customer_id=customer.customer_id) }}" class="btn btn-xs btn-warning">Edit</a>
+                        <form method="POST" action="{{ url_for('delete_customer', customer_id=customer.customer_id) }}" class="inline-form" onsubmit="return confirm('Are you sure you want to delete customer {{ customer.full_name }}? All associated ATM cards and transactions will also be permanently deleted.');">
+                            <button type="submit" class="btn btn-xs btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No customer records found matching your criteria.</p>
+    {% endif %}
+</div>
+{% endblock %}

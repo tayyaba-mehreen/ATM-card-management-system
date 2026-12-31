@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Add Transaction - ATM Card Management System{% endblock %}
+{% block page_title %}Record New ATM Transaction{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+    <div class="panel-header">
+        <h2>ATM Transaction Entry Form</h2>
+        <a href="{{ url_for('transactions') }}" class="btn btn-outline">Back to Transactions</a>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_transaction') }}" class="standard-form">
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="card_id">Select ATM Card & Cardholder *</label>
+                <select id="card_id" name="card_id" required class="form-control">
+                    <option value="">-- Choose ATM Card --</option>
+                    {% for item in cards %}
+                        <option value="{{ item.card_id }}" {% if form_data.get('card_id')|string == item.card_id|string %}selected{% endif %}>
+                            Card #{{ item.card_id }} ({{ item.Masked_Card }}) — {{ item.full_name }} | Bal: PKR {{ "{:,.2f}".format(item.account_balance) }} | Status: {{ item.card_status }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <small class="form-hint">Only Active ATM cards linked to Active accounts can process transactions.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="transaction_type">Transaction Type *</label>
+                <select id="transaction_type" name="transaction_type" required class="form-control">
+                    <option value="Withdrawal" {% if form_data.get('transaction_type', 'Withdrawal') == 'Withdrawal' %}selected{% endif %}>Withdrawal</option>
+                    <option value="Deposit" {% if form_data.get('transaction_type') == 'Deposit' %}selected{% endif %}>Deposit</option>
+                    <option value="Balance Inquiry" {% if form_data.get('transaction_type') == 'Balance Inquiry' %}selected{% endif %}>Balance Inquiry</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="transaction_amount">Transaction Amount (PKR) *</label>
+                <input type="number" step="0.01" min="0" id="transaction_amount" name="transaction_amount" value="{{ form_data.get('transaction_amount', '0.00') }}" required class="form-control">
+                <small class="form-hint">Set to 0.00 automatically if Transaction Type is Balance Inquiry.</small>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="description">Transaction Description / Remarks</label>
+                <input type="text" id="description" name="description" value="{{ form_data.get('description', '') }}" class="form-control" placeholder="e.g. ATM Cash Withdrawal - Main Branch Terminal">
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Process & Save Transaction</button>
+            <a href="{{ url_for('transactions') }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

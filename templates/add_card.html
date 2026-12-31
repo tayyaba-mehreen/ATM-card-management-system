@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Issue ATM Card - ATM Card Management System{% endblock %}
+{% block page_title %}Issue New ATM Card{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+    <div class="panel-header">
+        <h2>ATM Card Issuance Form</h2>
+        <a href="{{ url_for('cards') }}" class="btn btn-outline">Back to Cards</a>
+    </div>
+
+    <form method="POST" action="{{ url_for('add_card') }}" class="standard-form">
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="customer_id">Select Active Customer Account *</label>
+                <select id="customer_id" name="customer_id" required class="form-control">
+                    <option value="">-- Choose Customer --</option>
+                    {% for c in customers %}
+                        <option value="{{ c.customer_id }}" {% if form_data.get('customer_id')|string == c.customer_id|string %}selected{% endif %}>
+                            #{{ c.customer_id }} — {{ c.full_name }} | Acc: {{ c.account_number }} | CNIC: {{ c.cnic }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="card_number">16-Digit Card Number *</label>
+                <input type="text" id="card_number" name="card_number" maxlength="19" value="{{ form_data.get('card_number', '') }}" required class="form-control mono-text" placeholder="e.g. 4210123456789012">
+                <small class="form-hint">Stored securely using cryptographic hashing; only last 4 digits are displayed.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="card_type">Card Type *</label>
+                <select id="card_type" name="card_type" required class="form-control">
+                    <option value="Debit" {% if form_data.get('card_type', 'Debit') == 'Debit' %}selected{% endif %}>Debit Card</option>
+                    <option value="Credit" {% if form_data.get('card_type') == 'Credit' %}selected{% endif %}>Credit Card</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="issue_date">Issue Date *</label>
+                <input type="date" id="issue_date" name="issue_date" value="{{ form_data.get('issue_date', '') }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="expiry_date">Expiry Date *</label>
+                <input type="date" id="expiry_date" name="expiry_date" value="{{ form_data.get('expiry_date', '') }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="daily_withdrawal_limit">Daily Withdrawal Limit (PKR) *</label>
+                <input type="number" step="0.01" min="1000" id="daily_withdrawal_limit" name="daily_withdrawal_limit" value="{{ form_data.get('daily_withdrawal_limit', '50000.00') }}" required class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label for="card_status">Initial Card Status *</label>
+                <select id="card_status" name="card_status" required class="form-control">
+                    <option value="Active" {% if form_data.get('card_status', 'Active') == 'Active' %}selected{% endif %}>Active</option>
+                    <option value="Blocked" {% if form_data.get('card_status') == 'Blocked' %}selected{% endif %}>Blocked</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="pin">4-Digit Security PIN *</label>
+                <input type="password" id="pin" name="pin" maxlength="4" pattern="\d{4}" required class="form-control mono-text" placeholder="****">
+                <small class="form-hint">Never stored in plaintext; hashed immediately upon submission.</small>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Issue ATM Card</button>
+            <a href="{{ url_for('cards') }}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction Receipt - ATM Card Management System{% endblock %}
+{% block page_title %}ATM Transaction Receipt & Details{% endblock %}
+
+{% block content %}
+<div class="panel form-panel">
+    <div class="panel-header">
+        <h2>Transaction Receipt #{{ tx.transaction_id }}</h2>
+        <a href="{{ url_for('transactions') }}" class="btn btn-outline">Back to Transactions</a>
+    </div>
+
+    <div class="details-grid">
+        <div class="detail-item">
+            <span class="detail-label">Transaction ID</span>
+            <span class="detail-value"><strong>#{{ tx.transaction_id }}</strong></span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Transaction Status</span>
+            <span class="detail-value">
+                <span class="badge badge-{{ tx.transaction_status|lower }}">{{ tx.transaction_status }}</span>
+            </span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Transaction Type</span>
+            <span class="detail-value">{{ tx.transaction_type }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Transaction Amount</span>
+            <span class="detail-value highlight-balance">PKR {{ "{:,.2f}".format(tx.transaction_amount) }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Date & Timestamp</span>
+            <span class="detail-value">{{ tx.transaction_date.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">ATM Card Used</span>
+            <span class="detail-value mono-text">{{ tx.Masked_Card }} ({{ tx.card_type }})</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Customer Name</span>
+            <span class="detail-value">{{ tx.full_name }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Account Number</span>
+            <span class="detail-value mono-text">{{ tx.account_number }} ({{ tx.account_type }})</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Customer CNIC</span>
+            <span class="detail-value mono-text">{{ tx.cnic }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Current Account Balance</span>
+            <span class="detail-value">PKR {{ "{:,.2f}".format(tx.account_balance) }}</span>
+        </div>
+        <div class="detail-item full-width">
+            <span class="detail-label">Remarks / Description</span>
+            <span class="detail-value">{{ tx.description or 'No additional remarks provided.' }}</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

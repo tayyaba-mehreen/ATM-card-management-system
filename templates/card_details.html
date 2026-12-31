@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Card Details - ATM Card Management System{% endblock %}
+{% block page_title %}ATM Card Details & Usage Log{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <div class="panel-header">
+        <h2>ATM Card #{{ card.card_id }} — <span class="mono-text">{{ card.Masked_Card }}</span></h2>
+        <div class="header-actions">
+            <a href="{{ url_for('edit_card', card_id=card.card_id) }}" class="btn btn-warning">Edit Card</a>
+            <a href="{{ url_for('cards') }}" class="btn btn-outline">Back to Cards</a>
+        </div>
+    </div>
+
+    <div class="details-grid">
+        <div class="detail-item">
+            <span class="detail-label">Masked Card Number</span>
+            <span class="detail-value mono-text">{{ card.Masked_Card }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Card Type</span>
+            <span class="detail-value">{{ card.card_type }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Card Status</span>
+            <span class="detail-value">
+                <span class="badge badge-{{ card.card_status|lower }}">{{ card.card_status }}</span>
+            </span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Daily Withdrawal Limit</span>
+            <span class="detail-value">PKR {{ "{:,.2f}".format(card.daily_withdrawal_limit) }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Issue Date</span>
+            <span class="detail-value">{{ card.issue_date }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Expiry Date</span>
+            <span class="detail-value">{{ card.expiry_date }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Cardholder Name</span>
+            <span class="detail-value">
+                <a href="{{ url_for('customer_details', customer_id=card.customer_id) }}" class="table-link">
+                    {{ card.full_name }} (#{{ card.customer_id }})
+                </a>
+            </span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Linked Account Number</span>
+            <span class="detail-value mono-text">{{ card.account_number }} ({{ card.account_type }})</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Available Account Balance</span>
+            <span class="detail-value highlight-balance">PKR {{ "{:,.2f}".format(card.account_balance) }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">PIN Security</span>
+            <span class="detail-value">Encrypted (SHA-256 / PBKDF2 Hash)</span>
+        </div>
+    </div>
+</div>
+
+<!-- Card Transaction History -->
+<div class="panel">
+    <div class="panel-header">
+        <h2>Transactions Performed With This Card ({{ transactions|length }})</h2>
+        <a href="{{ url_for('add_transaction') }}" class="btn btn-sm btn-primary">+ Record Transaction</a>
+    </div>
+
+    {% if transactions %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tx ID</th>
+                    <th>Type</th>
+                    <th>Amount (PKR)</th>
+                    <th>Date & Time</th>
+                    <th>Status</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td><strong>#{{ tx.transaction_id }}</strong></td>
+                    <td>{{ tx.transaction_type }}</td>
+                    <td><strong>{{ "{:,.2f}".format(tx.transaction_amount) }}</strong></td>
+                    <td>{{ tx.transaction_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td><span class="badge badge-{{ tx.transaction_status|lower }}">{{ tx.transaction_status }}</span></td>
+                    <td>{{ tx.description }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No transactions have been recorded for this ATM card yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
